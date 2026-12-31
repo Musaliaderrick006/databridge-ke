@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
 import pandas as pd
 
 
@@ -28,7 +29,7 @@ def trim_whitespace(df: pd.DataFrame) -> tuple[pd.DataFrame, CleaningHistoryEntr
         rows_before=len(df),
         rows_after=len(out),
         details=f"Trimmed whitespace across {trimmed_cells} text cells.",
-        timestamp_utc=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        timestamp_utc=datetime.now(UTC).isoformat(timespec="seconds"),
     )
     return out, entry
 
@@ -41,7 +42,7 @@ def drop_exact_duplicates(df: pd.DataFrame) -> tuple[pd.DataFrame, CleaningHisto
         rows_before=len(df),
         rows_after=len(out),
         details=f"Removed {removed} exact duplicate rows.",
-        timestamp_utc=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        timestamp_utc=datetime.now(UTC).isoformat(timespec="seconds"),
     )
     return out, entry
 
@@ -56,7 +57,7 @@ def standardize_dates(df: pd.DataFrame, column: str) -> tuple[pd.DataFrame, Clea
         rows_before=len(df),
         rows_after=len(out),
         details=f"Standardized {valid_count} dates in '{column}' to YYYY-MM-DD.",
-        timestamp_utc=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        timestamp_utc=datetime.now(UTC).isoformat(timespec="seconds"),
     )
     return out, entry
 
@@ -71,7 +72,7 @@ def drop_missing_numeric(
             rows_before=len(df),
             rows_after=len(df),
             details="No matching numeric columns found.",
-            timestamp_utc=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            timestamp_utc=datetime.now(UTC).isoformat(timespec="seconds"),
         )
         return df.copy(), entry
     out = df.dropna(subset=existing).reset_index(drop=True)
@@ -81,6 +82,6 @@ def drop_missing_numeric(
         rows_before=len(df),
         rows_after=len(out),
         details=f"Dropped {removed} rows with missing values in {existing}.",
-        timestamp_utc=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        timestamp_utc=datetime.now(UTC).isoformat(timespec="seconds"),
     )
     return out, entry
