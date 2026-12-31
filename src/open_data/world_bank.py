@@ -59,5 +59,5 @@ def fetch_kenya_indicator(
     response.raise_for_status()
     data = response.json()
     if not isinstance(data, list):
-        raise ValueError("Unexpected World Bank API response format.")
+        raise TypeError("Unexpected World Bank API response format.")
     return parse_world_bank_payload(data, indicator_code, label)
