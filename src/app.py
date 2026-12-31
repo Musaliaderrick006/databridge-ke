@@ -5,7 +5,9 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
+from src.analytics import compute_monthly_metrics, compute_top_products
 from src.cleaning import clean_sales_dataframe
+from src.reporting import build_excel_report
 from src.sample_data import generate_sample_sales
 
 st.set_page_config(page_title="DataBridge KE", layout="wide")
@@ -41,18 +43,11 @@ filtered_df = clean_df[
 if filtered_df.empty:
     st.warning("No rows match the active filters.")
 else:
+    monthly_df = compute_monthly_metrics(filtered_df)
+    top_products_df = compute_top_products(filtered_df, limit=5)
+
     con = duckdb.connect(":memory:")
     con.register("sales", filtered_df)
-
-    monthly_df = con.execute(
-        """
-        SELECT month, SUM(revenue_kes) AS revenue_kes, SUM(quantity) AS units
-        FROM sales
-        GROUP BY month
-        ORDER BY month
-        """
-    ).df()
-
     region_df = con.execute(
         """
         SELECT region, SUM(revenue_kes) AS revenue_kes
@@ -67,11 +62,25 @@ else:
     g1.plotly_chart(px.line(monthly_df, x="month", y="revenue_kes", markers=True, title="Monthly Revenue (KES)"), width="stretch")
     g2.plotly_chart(px.bar(region_df, x="region", y="revenue_kes", title="Revenue by Region (KES)"), width="stretch")
 
-    st.download_button(
+    t1, t2 = st.columns(2)
+    t1.subheader("Monthly Growth & Anomaly Flags")
+    t1.dataframe(monthly_df, width="stretch")
+    t2.subheader("Top Products (KES)")
+    t2.dataframe(top_products_df, width="stretch")
+
+    d1, d2 = st.columns(2)
+    d1.download_button(
         "Download Cleaned CSV",
         data=filtered_df.to_csv(index=False).encode("utf-8"),
         file_name="databridge_ke_clean_sales.csv",
         mime="text/csv",
+    )
+    excel_bytes = build_excel_report(filtered_df, quarantined_df, monthly_df, top_products_df, report)
+    d2.download_button(
+        "Download Executive Excel Report (.xlsx)",
+        data=excel_bytes,
+        file_name="databridge_ke_report.xlsx",
+        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     )
 
 with st.expander(f"Quarantined Rows ({len(quarantined_df)})"):
