@@ -1,0 +1,14 @@
+﻿.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.env
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/usage.statistics.xml
+.idea/shelf/
+data/*.csv
+data/*.xlsx
+data/*.duckdb
+.streamlit/secrets.toml
