@@ -4,7 +4,7 @@ from openpyxl import load_workbook
 
 from src.analytics import compute_monthly_metrics, compute_top_products
 from src.cleaning import clean_sales_dataframe
-from src.reporting import build_excel_report
+from src.reports import build_excel_report
 from src.sample_data import generate_sample_sales
 
 
@@ -23,3 +23,4 @@ def test_analytics_and_excel_report():
     xlsx_bytes = build_excel_report(clean_df, quarantined_df, monthly_df, top_df, report)
     wb = load_workbook(BytesIO(xlsx_bytes))
     assert {"Summary", "Monthly_Trends", "Top_Products", "Clean_Data", "Quarantined"}.issubset(set(wb.sheetnames))
+
