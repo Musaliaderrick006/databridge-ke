@@ -1,3 +1,4 @@
+import duckdb
 import streamlit as st
 
 from src.analytics.studio import (
@@ -31,5 +32,5 @@ if rec is not None:
     if st.button("Run SQL"):
         try:
             st.dataframe(run_readonly_sql(rec.df, sql), use_container_width=True)
-        except Exception as exc:
+        except (ValueError, duckdb.Error) as exc:
             st.error(str(exc))

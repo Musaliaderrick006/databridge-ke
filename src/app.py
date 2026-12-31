@@ -14,7 +14,7 @@ import streamlit as st
 
 from src.analytics import compute_monthly_metrics, compute_top_products
 from src.cleaning import clean_sales_dataframe
-from src.reporting import build_excel_report
+from src.reports import build_excel_report
 from src.sample_data import generate_sample_sales
 
 st.set_page_config(page_title="DataBridge KE", layout="wide")
